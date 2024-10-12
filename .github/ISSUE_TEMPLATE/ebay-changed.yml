@@ -1,0 +1,24 @@
+name: eBay changed its pages
+description: The bot can't find the bid button, the amount field or the confirm button.
+labels: [ebay-change]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: eBay site
+      placeholder: ebay.com
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of ebay-sniper
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: live
+    attributes:
+      label: Output of the live check
+      description: "`EBAY_ITEM='<item link>' EBAY_MAX=<amount> uv run pytest tests/test_live.py -s` (it never confirms a bid)"
+      render: text

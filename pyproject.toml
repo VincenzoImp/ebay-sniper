@@ -1,0 +1,49 @@
+[project]
+name = "ebay-sniper"
+version = "0.2.0"
+description = "One bid with your maximum on any eBay auction, too late for others to react"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["ebay", "auction", "sniper", "bid-sniping", "bidding", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP",
+]
+authors = [
+    { name = "Vincenzo Imperati", email = "61617279+VincenzoImp@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "drissionpage>=4.1.1.4,<5",
+]
+
+[project.urls]
+Homepage = "https://github.com/VincenzoImp/ebay-sniper"
+Issues = "https://github.com/VincenzoImp/ebay-sniper/issues"
+
+[project.scripts]
+ebay-sniper = "ebay_sniper.cli:main"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

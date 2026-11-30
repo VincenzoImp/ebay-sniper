@@ -1,187 +1,66 @@
-# eBay Sniper Bot
+# eBay Sniper
 
-eBay Sniper Bot is a Python-based automation tool designed to help users win eBay auctions by placing bids at the optimal moment - just 1 second before the auction ends. The bot uses DrissionPage to control a Chromium browser instance, allowing for precise timing and human-like interaction with eBay's interface.
+Bid your maximum on an eBay auction at the last possible moment: one bid that reaches eBay a fraction of a second before the end, too late for anyone to react.
 
-The tool is particularly useful for competitive auctions where manual bidding might be too slow or imprecise. It pre-positions the cursor on the confirmation button and executes the bid at the exact specified time.
-
-## Features
-
-- **Precision Timing**: Execute bids with second-level accuracy
-- **Browser Automation**: Uses DrissionPage for reliable web interaction
-- **Manual Setup**: Allows manual login and bid amount entry for security
-- **Headless Option**: Can run with or without visible browser window
-- **Performance Optimized**: Disables images and audio for faster loading
-- **Italian eBay Support**: Currently configured for eBay.it
-
-## Requirements
-
-- Python 3.7+
-- Chrome/Chromium browser installed
-- Active eBay account
-- Stable internet connection
-
-## Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/VincenzoImp/ebay-sniper-bot.git
-cd ebay-sniper-bot
+```sh
+ebay-sniper https://www.ebay.it/itm/123456789012 --max 120
 ```
 
-2. Create a virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+## How it works
+
+You set your true maximum once. eBay's [automatic bidding](https://www.ebay.com/help/buying/auctions-bidding/bidding-works?id=4014) charges you one increment over the second-highest maximum, never more than yours. Bidding at the last moment means nobody sees your bid in time to raise theirs.
+
+The bot drives a visible Chrome, Brave, Edge or Chromium window that keeps you signed in to eBay. A minute before the end it opens the bid form, types your maximum and goes through any review step, stopping at the final button. In the last seconds it measures the connection to eBay and warms it up. It then clicks with a real mouse event, timed so the bid arrives about 0.3 s before the end. The clock is corrected against internet time servers, so your computer's clock doesn't need to be exact.
+
+## Install
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Chrome, Brave, Edge or Chromium.
+
+```sh
+uv tool install git+https://github.com/VincenzoImp/ebay-sniper
 ```
 
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
+## Use
+
+Run `ebay-sniper` with nothing and it asks for the item link and your maximum: paste the link as it is. If you pass the link on the command line, put it in single quotes, because links copied from eBay contain `&` and `?`.
+
+1. The first time, a browser window opens. Sign in to eBay there. The bot notices when you're done and remembers the session.
+2. Check the summary (item, end time, maximum) and answer `y`.
+3. Leave the terminal and browser open and the computer plugged in. The bot keeps the computer awake and checks your session five minutes before the end. Ctrl+C cancels.
+4. After the end it tells you whether you won, and how close to the end your bid landed.
+
+If eBay changed its pages and the bot can't prepare the bid, it beeps and asks you to enter the amount by hand, up to the last button. It still clicks that button on time.
+
+Options:
+
+- `--dry-run` does everything except the final click. Use it once on a live auction to check the bot finds eBay's buttons.
+- `--at 18:30:00` treats that local time as the end. Use it for a test bid on an auction that ends later (see below).
+- `--browser PATH` if your browser isn't found automatically.
+
+The bot works on every eBay site. It reads the end time from the page and uses the decimal separator of the site.
+
+## Test bid
+
+To see real timing, pick an auction that ends days from now, on an item you'd be glad to buy at your maximum, and run:
+
+```sh
+ebay-sniper <link> --max <amount> --at <a time a few minutes from now>
 ```
 
-## Usage
+The bid is real and binding. The bot prints when the request was sent and when eBay answered, relative to that time. Each run is also appended to `~/.ebay-sniper/history.jsonl`.
 
-### Basic Setup
+## Notes
 
-1. **Start Jupyter Notebook**:
-```bash
-jupyter notebook
+- eBay [allows bid sniping](https://www.ebay.com/help/buying/bidding/bid-sniping?id=4224), but its [User Agreement](https://www.ebay.com/help/policies/member-behaviour-policies/user-agreement?id=5414) prohibits automated access without eBay's permission. Use the bot for your own occasional bids and at your own risk.
+- `~/.ebay-sniper/profile` holds your signed-in eBay session. Keep it private.
+- All page-specific selectors are at the top of [`browser.py`](src/ebay_sniper/browser.py). The safety margin is `SAFETY` in [`cli.py`](src/ebay_sniper/cli.py).
+
+## Develop
+
+```sh
+uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run pytest
 ```
 
-2. **Open the bidder.ipynb file**
-
-3. **Configure your target time**:
-```python
-# Set execution time (1 second before auction end)
-ora_esecuzione = "18:19:59"  # HH:MM:SS format
-```
-
-### Step-by-Step Process
-
-1. **Initialize the browser**:
-   - Run the first few cells to set up the driver
-   - The browser will open automatically
-
-2. **Manual login**:
-   - Navigate to eBay and log into your account manually
-   - Go to the auction page you want to bid on
-   - Enter your maximum bid amount
-   - **DO NOT click the final confirmation button**
-
-3. **Prepare for sniping**:
-   - The bot will move the cursor to the confirmation button
-   - Set your target execution time
-   - Run the final cell to start the timer
-
-4. **Automated execution**:
-   - The bot will wait until the specified time
-   - At the exact moment, it will click the confirmation button
-   - Your bid will be placed automatically
-
-## Configuration Options
-
-### Browser Settings
-```python
-driver = open_drission_driver(
-    headless=False,    # Set to True for invisible browser
-    no_imgs=True,      # Disable image loading for speed
-    no_audio=True,     # Disable audio
-    singleton_tab_obj=False
-)
-```
-
-### Timing Configuration
-```python
-# Adjust timing based on your needs
-ora_esecuzione = "HH:MM:SS"  # Target execution time
-```
-
-## Important Notes
-
-### Legal and Ethical Considerations
-- This tool is for educational purposes
-- Ensure compliance with eBay's Terms of Service
-- Use responsibly and ethically
-- The author is not responsible for any violations or consequences
-
-### Technical Limitations
-- Requires stable internet connection
-- System clock must be accurate
-- eBay's interface changes may require code updates
-- Currently optimized for eBay.it (Italian version)
-
-### Security
-- Manual login prevents storing credentials in code
-- Browser session is isolated
-- No sensitive data is logged
-
-## Troubleshooting
-
-### Common Issues
-
-**Browser doesn't start:**
-- Ensure Chrome/Chromium is installed
-- Check if browser path is correct
-- Try running with `headless=False`
-
-**Timing is off:**
-- Synchronize your system clock
-- Account for network latency
-- Test with non-critical auctions first
-
-**Element not found:**
-- eBay may have changed their interface
-- Check the element selector `#confirmBid`
-- Update selectors if necessary
-
-**Connection issues:**
-- Ensure stable internet connection
-- Check if eBay is accessible
-- Verify account login status
-
-## File Structure
-
-```
-ebay-sniper-bot/
-├── .gitignore          # Git ignore file
-├── bidder.ipynb        # Main Jupyter notebook
-├── requirements.txt    # Python dependencies
-└── README.md          # This file
-```
-
-## Dependencies
-
-Key dependencies include:
-- `DrissionPage==4.1.0.7` - Browser automation framework
-- `jupyter` - Notebook interface
-- `requests==2.32.3` - HTTP library
-- `lxml==5.3.0` - XML/HTML processing
-- `websocket-client==1.8.0` - WebSocket support
-
-See `requirements.txt` for complete list.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## Disclaimer
-
-This software is provided "as is" without warranty of any kind. The author assumes no responsibility for:
-- Any violations of eBay's Terms of Service
-- Financial losses from failed bids
-- Technical issues or malfunctions
-- Legal consequences of usage
-
-Use at your own risk and ensure compliance with all applicable terms and conditions.
-
-## License
-
-This project is for educational purposes only. Users are responsible for ensuring their usage complies with eBay's Terms of Service and applicable laws.
-
----
-
-**Note**: Always test with small, non-critical auctions before using for important bids. The timing and reliability depend on various factors including internet connection, system performance, and eBay's server response times.
+The tests run a local mock of eBay's bid flows, with and without a review step. They check that exactly one bid arrives before the mock auction's end and less than a second before it. They never contact eBay. The browser tests are skipped if no Chromium-based browser is installed.

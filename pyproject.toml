@@ -1,11 +1,11 @@
 [project]
 name = "ebay-sniper"
-version = "0.2.0"
-description = "One bid with your maximum on any eBay auction, too late for others to react"
+version = "0.2.1"
+description = "eBay sniper: set your maximum, it bids once so late that nobody can bid back, and you pay the lowest price eBay allows"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["ebay", "auction", "sniper", "bid-sniping", "bidding", "cli"]
+keywords = ["ebay", "ebay-sniper", "auction-sniper", "bid-sniping", "sniper", "auction", "bidding", "ebay-bot", "cli"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
